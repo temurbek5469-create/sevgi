@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maktub — Shirin uchun ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Pinyon+Script&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#0c0010;
+  --ink2:#180020;
+  --card:#1c0026;
+  --border:rgba(255,180,220,0.12);
+  --border2:rgba(255,180,220,0.28);
+  --p1:#ff85c8;
+  --p2:#e04494;
+  --v1:#cf9fff;
+  --v2:#9c42f5;
+  --text:#f8eeff;
+  --text2:#c9a0d8;
+  --text3:#7a527f;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:none;
+}
+/* noise */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.025;pointer-events:none;z-index:9997;
+}
+/* cursor */
+.cursor{position:fixed;width:8px;height:8px;background:var(--p1);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+.cursor-ring{position:fixed;width:40px;height:40px;border:1px solid rgba(255,133,200,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left 0.16s cubic-bezier(.16,1,.3,1),top 0.16s cubic-bezier(.16,1,.3,1);}
+#canvas{position:fixed;inset:0;pointer-events:none;z-index:1;}
+
+/* BACK LINK */
+.back-btn{
+  position:fixed;top:28px;left:36px;z-index:500;
+  display:inline-flex;align-items:center;gap:10px;
+  color:var(--text3);text-decoration:none;cursor:none;
+  font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  transition:color 0.3s;
+  pointer-events:auto;
+}
+.back-btn::before{content:'←';font-size:16px;transition:transform 0.3s;}
+.back-btn:hover{color:var(--p1);}
+.back-btn:hover::before{transform:translateX(-4px);}
+
+/* PAGE */
+.page{
+  position:relative;z-index:2;
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:100px 40px 80px;
+}
+/* BG radial */
+.page::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 10%, rgba(160,30,100,0.18) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 70% at 85% 90%, rgba(100,20,180,0.16) 0%,transparent 60%);
+  pointer-events:none;
+}
+
+.letter-wrap{
+  max-width:720px;width:100%;
+  position:relative;
+  opacity:0;
+  animation:fadeUp 1.1s cubic-bezier(.16,1,.3,1) 0.3s forwards;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+
+/* Corner ornaments */
+.corner{position:absolute;width:52px;height:52px;}
+.corner.tl{top:-4px;left:-4px;border-top:1px solid var(--border2);border-left:1px solid var(--border2);}
+.corner.tr{top:-4px;right:-4px;border-top:1px solid var(--border2);border-right:1px solid var(--border2);}
+.corner.bl{bottom:-4px;left:-4px;border-bottom:1px solid var(--border2);border-left:1px solid var(--border2);}
+.corner.br{bottom:-4px;right:-4px;border-bottom:1px solid var(--border2);border-right:1px solid var(--border2);}
+
+/* Decorative diamond */
+.diamond{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  width:10px;height:10px;background:var(--p2);
+  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  box-shadow:0 0 20px rgba(224,68,148,0.6);
+}
+
+.letter-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:88px 88px 80px;
+  position:relative;
+  overflow:hidden;
+}
+.letter-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 0%,var(--p1) 30%,var(--v1) 70%,transparent 100%);
+}
+.letter-card::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(200,60,140,0.07),transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(120,30,200,0.06),transparent 55%);
+  pointer-events:none;
+}
+
+/* Watermark */
+.watermark{
+  position:absolute;
+  bottom:-20px;right:-20px;
+  font-family:'Pinyon Script',cursive;
+  font-size:220px;line-height:1;
+  color:rgba(255,133,200,0.03);
+  pointer-events:none;user-select:none;
+  z-index:0;
+}
+
+.letter-from{
+  font-size:10px;letter-spacing:6px;text-transform:uppercase;
+  color:var(--p1);margin-bottom:44px;position:relative;z-index:1;
+  display:flex;align-items:center;gap:14px;
+}
+.letter-from::after{content:'';width:48px;height:1px;background:linear-gradient(to right,var(--p1),transparent);}
+
+.letter-salut{
+  font-family:'Pinyon Script',cursive;
+  font-size:88px;line-height:1;
+  color:var(--text);margin-bottom:48px;
+  position:relative;z-index:1;
+}
+.letter-salut span{
+  background:linear-gradient(135deg,#ffd6ec,#ff85c8,#cf9fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.letter-body{position:relative;z-index:1;}
+.letter-p{
+  font-family:'Cormorant Garamond',serif;
+  font-size:21px;font-weight:300;font-style:italic;
+  line-height:2.1;color:var(--text2);
+  margin-bottom:28px;
+}
+.letter-p em{color:var(--p1);font-style:normal;}
+.letter-p strong{
+  font-weight:400;font-style:normal;
+  background:linear-gradient(135deg,var(--p1),var(--v1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.letter-sep{
+  display:flex;align-items:center;gap:20px;
+  margin:52px 0;position:relative;z-index:1;
+}
+.letter-sep-line{flex:1;height:1px;background:var(--border);}
+.letter-sep-glyph{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;color:var(--p1);
+  font-style:italic;
+}
+
+.ps-block{
+  position:relative;z-index:1;
+  background:rgba(255,133,200,0.04);
+  border:1px solid var(--border);
+  border-left:2px solid var(--p2);
+  padding:24px 28px;
+  margin-bottom:52px;
+}
+.ps-label{
+  font-size:9px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--p2);margin-bottom:10px;
+}
+.ps-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:17px;font-style:italic;font-weight:300;
+  color:var(--text3);line-height:1.9;
+}
+
+.sig-wrap{position:relative;z-index:1;}
+.sig-label{
+  font-size:10px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:14px;
+}
+.sig{
+  font-family:'Pinyon Script',cursive;
+  font-size:64px;line-height:1;
+  background:linear-gradient(135deg,var(--p1),var(--v1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.sig-hearts{
+  margin-top:8px;font-size:18px;
+  letter-spacing:6px;color:var(--p2);
+  opacity:0.7;
+}
+
+/* Bottom back */
+.bottom-back{
+  text-align:center;margin-top:60px;position:relative;z-index:2;
+}
+.bottom-back a{
+  color:var(--text3);text-decoration:none;cursor:none;
+  font-size:11px;letter-spacing:4px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+  padding-bottom:4px;
+  transition:color 0.3s,border-color 0.3s;
+  pointer-events:auto;
+}
+.bottom-back a:hover{color:var(--p1);border-color:var(--p1);}
+
+@media(max-width:700px){
+  .letter-card{padding:52px 36px 48px;}
+  .letter-salut{font-size:64px;}
+  .back-btn{top:20px;left:20px;}
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+<canvas id="canvas"></canvas>
+
+<a href="shirin.html" class="back-btn">Orqaga qayt</a>
+
+<div class="page">
+  <div class="letter-wrap">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+    <div class="diamond"></div>
+
+    <div class="letter-card">
+      <div class="watermark">S</div>
+
+      <p class="letter-from">Qalbimdan — senga</p>
+
+      <div class="letter-salut">Aziz <span>Shirin</span>,</div>
+
+      <div class="letter-body">
+        <p class="letter-p">
+          Seni taniganimdan beri dunyo boshqacha ko'rinadi. Oddiy kunlar ham <em>go'zal</em> tuyula boshladi, chunki sen bor. Tunlarning ham o'z nuri bor — sen kabi.
+        </p>
+        <p class="letter-p">
+          Sening ismingni aytganimda qalbim isiydi. <strong>Shirin</strong> — bu faqat ism emas, bu sensan. Har bir kulgingda, har bir so'zingda bu isming mohiyati namoyon bo'ladi.
+        </p>
+        <p class="letter-p">
+          Ba'zan hayotda biror narsa shunchalik <em>to'g'ri</em> ko'rinadiki, uning uchun hech qanday tasdiq kerak bo'lmaydi. Sen menga shunday tuyulasan — to'g'ri, zarur, bebaho.
+        </p>
+        <p class="letter-p">
+          Sening tabassuming meni uyg'otadi. Sening ovozingni eshitganda kechagi barcha tashvishlar yo'qoladi. Ko'zlaringda shunday bir <em>chuqurlik</em> bor — har qaraganimda yangi bir narsani ko'raman.
+        </p>
+      </div>
+
+      <div class="letter-sep">
+        <div class="letter-sep-line"></div>
+        <span class="letter-sep-glyph">✦</span>
+        <div class="letter-sep-line"></div>
+      </div>
+
+      <div class="letter-body">
+        <p class="letter-p">
+          Men seni <strong>so'zsiz</strong>, <strong>shartlarsiz</strong>, <strong>cheksiz</strong> yaxshi ko'raman. Bu gaplar ko'pincha aytiladi, lekin mening uchun bu — haqiqat, nafas kabi zaruriy haqiqat.
+        </p>
+        <p class="letter-p">
+          Bu sahifani sen uchun yaratdim — chunki so'zlar yetmay qoldi. Ba'zan his-tuyg'ular tildan kuchliroq bo'ladi. O'sha paytda men kod yozaman, ranglar tanlayaman, animatsiya qilaman — barchasi seni his ettirib, sening qanchalik <em>muhimligingni</em> ko'rsatish uchun.
+        </p>
+      </div>
+
+      <div class="ps-block">
+        <p class="ps-label">P.S.</p>
+        <p class="ps-text">Buni o'qigan paytingda bilgin — sen haqingda o'ylashning o'zi katta baxt. Bu maktub tugasa ham, his-tuyg'ularim tugamaydi.</p>
+      </div>
+
+      <div class="sig-wrap">
+        <p class="sig-label">Hamisha seniki</p>
+        <div class="sig">Hamisha ♥</div>
+        <div class="sig-hearts">♥ ♥ ♥</div>
+      </div>
+    </div>
+
+    <div class="bottom-back">
+      <a href="shirin.html">← Asosiy sahifaga qayt</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* cursor */
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function ar(){rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+
+/* particles */
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+const PAL=[[255,133,200],[207,159,255],[255,112,150],[249,168,212]];
+const ps=[];
+class P{
+  constructor(x,y,b){
+    this.x=x??Math.random()*canvas.width;
+    this.y=y??canvas.height+20;
+    this.b=b;
+    const sp=b?Math.random()*5+3:Math.random()*1.5+0.5;
+    const an=b?Math.random()*Math.PI*2:(-Math.PI/2+(Math.random()-0.5)*0.8);
+    this.vx=Math.cos(an)*sp;this.vy=Math.sin(an)*sp;
+    this.sz=Math.random()*(b?10:7)+4;
+    this.a=Math.random()*0.5+0.15;
+    this.d=b?0.014:0.005;
+    this.c=PAL[Math.floor(Math.random()*PAL.length)];
+    this.r=Math.random()*Math.PI*2;this.rv=(Math.random()-0.5)*0.04;
+  }
+  draw(){
+    if(this.a<=0)return;
+    ctx.save();ctx.globalAlpha=this.a;
+    const[r,g,b]=this.c;ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.translate(this.x,this.y);ctx.rotate(this.r);
+    const s=this.sz;
+    ctx.beginPath();ctx.moveTo(0,s*.3);
+    ctx.bezierCurveTo(0,0,-s,0,-s,s*.4);
+    ctx.bezierCurveTo(-s,s*.8,0,s*1.1,0,s*1.3);
+    ctx.bezierCurveTo(0,s*1.1,s,s*.8,s,s*.4);
+    ctx.bezierCurveTo(s,0,0,0,0,s*.3);
+    ctx.fill();ctx.restore();
+  }
+  tick(){this.x+=this.vx;this.y+=this.vy;this.vy+=this.b?.08:-.01;this.a-=this.d;this.r+=this.rv;}
+  dead(){return this.a<=0;}
+}
+document.addEventListener('click',e=>{for(let i=0;i<12;i++)ps.push(new P(e.clientX,e.clientY,true));});
+(function loop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(Math.random()<.04)ps.push(new P());
+  for(let i=ps.length-1;i>=0;i--){ps[i].tick();ps[i].draw();if(ps[i].dead())ps.splice(i,1);}
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

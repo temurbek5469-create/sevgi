@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shirin ✦ — Sening uchun</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Serif+Display:ital@0;1&family=Tenor+Sans&family=Montserrat:wght@200;300;400;500&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#070008;
+  --bg1:#0b000f;
+  --bg2:#100015;
+  --bg3:#14001c;
+  --surface:#1a0022;
+  --surface2:#200028;
+  --rose:#ff6eb4;
+  --rose2:#e8409a;
+  --rose3:#c2185b;
+  --rose4:#ffa0cc;
+  --rose5:#ffd6eb;
+  --violet:#b06aff;
+  --violet2:#8b3cf7;
+  --violet3:#6d28d9;
+  --gold:#e8c46a;
+  --gold2:#f5d98b;
+  --text:#faeeff;
+  --text2:#d4a8e8;
+  --text3:#8b5fa0;
+  --text4:#5a3a6b;
+  --border:rgba(255,110,180,0.1);
+  --border2:rgba(255,110,180,0.22);
+  --border3:rgba(255,110,180,0.4);
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Tenor Sans',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+a,button{cursor:none;pointer-events:auto;}
+
+/* ═══ CURSOR ═══ */
+#cur{
+  position:fixed;width:6px;height:6px;
+  background:#fff;border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:difference;
+}
+#cur-outer{
+  position:fixed;width:38px;height:38px;
+  border:1px solid rgba(255,110,180,0.5);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:width .35s,height .35s,border-color .35s;
+}
+#cur-outer.big{width:70px;height:70px;border-color:rgba(255,110,180,0.25);}
+#cur-outer.click{width:16px;height:16px;border-color:rgba(255,110,180,0.9);}
+
+/* ═══ CANVAS ═══ */
+#c{position:fixed;inset:0;pointer-events:none;z-index:1;}
+
+/* ═══ LOADING SCREEN ═══ */
+#loader{
+  position:fixed;inset:0;z-index:9000;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:32px;
+  transition:opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hide{opacity:0;visibility:hidden;}
+.loader-name{
+  font-family:'Dancing Script',cursive;
+  font-size:80px;font-weight:700;
+  background:linear-gradient(135deg,var(--rose4),var(--violet),var(--rose));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:loaderPulse 1.6s ease-in-out infinite;
+}
+@keyframes loaderPulse{0%,100%{opacity:0.5;transform:scale(0.97);}50%{opacity:1;transform:scale(1.02);}}
+.loader-bar{
+  width:180px;height:1px;background:var(--surface2);
+  position:relative;overflow:hidden;
+}
+.loader-fill{
+  position:absolute;top:0;left:0;height:100%;width:0;
+  background:linear-gradient(90deg,var(--rose),var(--violet));
+  animation:loadFill 2s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes loadFill{to{width:100%;}}
+.loader-pct{font-size:10px;letter-spacing:5px;color:var(--text3);}
+
+/* ═══ NAV ═══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:76px;
+  padding:0 64px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background 0.5s, backdrop-filter 0.5s;
+}
+nav.scrolled{
+  background:rgba(7,0,8,0.85);
+  backdrop-filter:blur(28px) saturate(180%);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Dancing Script',cursive;
+  font-size:34px;font-weight:700;
+  background:linear-gradient(135deg,var(--rose),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-decoration:none;cursor:none;
+}
+.nav-center{
+  display:flex;gap:48px;
+  position:absolute;left:50%;transform:translateX(-50%);
+}
+.nav-center a{
+  font-size:10px;font-weight:400;letter-spacing:3.5px;
+  text-transform:uppercase;color:var(--text3);
+  text-decoration:none;cursor:none;
+  position:relative;transition:color 0.3s;
+  padding:4px 0;
+}
+.nav-center a::after{
+  content:'';position:absolute;bottom:0;left:0;
+  width:0;height:1px;
+  background:linear-gradient(90deg,var(--rose),var(--violet));
+  transition:width 0.4s cubic-bezier(.77,0,.175,1);
+}
+.nav-center a:hover,
+.nav-center a.active{color:var(--rose4);}
+.nav-center a:hover::after,
+.nav-center a.active::after{width:100%;}
+.nav-right{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:13px;color:var(--text4);
+}
+
+/* ═══ HERO ═══ */
+.hero{
+  position:relative;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  z-index:2;
+}
+
+/* Layered bg */
+.hero-bg-layer{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 90% 70% at 10% -10%, rgba(180,30,110,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 90% at 90% 110%, rgba(100,20,200,0.16) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(140,25,160,0.08) 0%, transparent 65%);
+}
+/* Grid overlay */
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,110,180,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,110,180,0.025) 1px, transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 80% 80% at center, black 30%, transparent 80%);
+}
+/* Vignette */
+.hero-vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 75% 75% at center, transparent 40%, rgba(7,0,8,0.7) 100%);
+}
+
+/* Floating orbs */
+.orb{
+  position:absolute;border-radius:50%;
+  filter:blur(120px);pointer-events:none;
+  animation:orbFloat var(--dur,18s) ease-in-out infinite alternate;
+}
+.orb1{width:500px;height:500px;background:rgba(192,24,91,0.2);top:-150px;left:-100px;--dur:20s;}
+.orb2{width:400px;height:400px;background:rgba(109,40,217,0.18);bottom:-100px;right:-80px;--dur:16s;}
+.orb3{width:300px;height:300px;background:rgba(255,110,180,0.12);top:40%;left:60%;--dur:24s;}
+@keyframes orbFloat{
+  0%{transform:translate(0,0) scale(1);}
+  100%{transform:translate(30px,40px) scale(1.08);}
+}
+
+/* HERO CONTENT */
+.hero-inner{
+  position:relative;z-index:2;
+  text-align:center;
+  max-width:1000px;
+  padding:0 40px;
+}
+
+.hero-chip{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:8px 22px;
+  border:1px solid var(--border2);
+  border-radius:100px;
+  background:rgba(255,110,180,0.06);
+  backdrop-filter:blur(10px);
+  font-size:9px;font-weight:400;letter-spacing:5px;
+  text-transform:uppercase;color:var(--rose4);
+  margin-bottom:44px;
+  opacity:0;animation:heroFadeUp 0.8s ease 2.4s forwards;
+}
+.hero-chip-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--rose);
+  box-shadow:0 0 8px var(--rose);
+  animation:chipBlink 2s ease-in-out infinite;
+}
+@keyframes chipBlink{0%,100%{opacity:1;box-shadow:0 0 8px var(--rose);}50%{opacity:0.4;box-shadow:0 0 3px var(--rose);}}
+
+/* BIG NAME */
+.hero-name-row{
+  position:relative;margin-bottom:8px;
+  opacity:0;animation:heroFadeUp 1s ease 2.6s forwards;
+}
+.hero-name{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(80px,18vw,200px);
+  font-weight:400;
+  line-height:0.9;
+  letter-spacing:-0.02em;
+  background:linear-gradient(160deg,
+    #ffd6eb 0%,
+    #ff9fcc 20%,
+    #ff6eb4 40%,
+    #e8409a 60%,
+    #b06aff 80%,
+    #8b3cf7 100%
+  );
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  background-size:200% 200%;
+  animation:nameShimmer 8s ease-in-out infinite;
+  position:relative;
+}
+@keyframes nameShimmer{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* Decorative lines flanking name */
+.name-line{
+  position:absolute;top:50%;
+  width:140px;height:1px;
+  background:linear-gradient(var(--dir,to right), transparent, rgba(255,110,180,0.3));
+}
+.name-line.left{right:calc(100% + 24px);--dir:to right;}
+.name-line.right{left:calc(100% + 24px);--dir:to left;}
+
+.hero-sub{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:clamp(16px,2.5vw,24px);
+  color:var(--text2);
+  letter-spacing:0.04em;
+  line-height:1.5;
+  margin:24px 0 48px;
+  opacity:0;animation:heroFadeUp 0.9s ease 2.9s forwards;
+}
+.hero-sub mark{
+  background:none;
+  color:var(--rose4);
+  position:relative;
+}
+.hero-sub mark::after{
+  content:'';
+  position:absolute;
+  bottom:-3px;left:0;right:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--rose),transparent);
+}
+
+.hero-desc{
+  max-width:440px;margin:0 auto 60px;
+  font-family:'Montserrat',sans-serif;
+  font-size:13px;font-weight:300;
+  color:var(--text3);line-height:2.1;
+  letter-spacing:0.06em;
+  opacity:0;animation:heroFadeUp 0.9s ease 3.1s forwards;
+}
+
+.hero-btns{
+  display:flex;gap:16px;justify-content:center;flex-wrap:wrap;
+  opacity:0;animation:heroFadeUp 0.9s ease 3.3s forwards;
+}
+/* PRIMARY btn */
+.btn-p{
+  position:relative;
+  padding:18px 56px;
+  border-radius:100px;
+  font-family:'Montserrat',sans-serif;
+  font-size:10px;font-weight:500;
+  letter-spacing:3px;text-transform:uppercase;
+  color:#fff;text-decoration:none;
+  overflow:hidden;
+  isolation:isolate;
+  transition:transform 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+.btn-p::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#e8409a,#8b3cf7);
+  z-index:-2;
+}
+.btn-p::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#ff85c8,#c084fc);
+  opacity:0;z-index:-1;
+  transition:opacity 0.4s;
+}
+.btn-p-shine{
+  position:absolute;top:-50%;left:-60%;
+  width:40%;height:200%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,0.15),transparent);
+  transform:skewX(-20deg);
+  transition:left 0.6s;
+}
+.btn-p:hover .btn-p-shine{left:120%;}
+.btn-p:hover::after{opacity:1;}
+.btn-p:hover{transform:translateY(-4px) scale(1.02);}
+/* GHOST btn */
+.btn-g{
+  padding:18px 56px;
+  border-radius:100px;
+  font-family:'Montserrat',sans-serif;
+  font-size:10px;font-weight:500;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--rose4);text-decoration:none;
+  border:1px solid rgba(255,110,180,0.3);
+  background:rgba(255,110,180,0.04);
+  backdrop-filter:blur(10px);
+  transition:all 0.35s;
+}
+.btn-g:hover{
+  background:rgba(255,110,180,0.1);
+  border-color:rgba(255,110,180,0.6);
+  transform:translateY(-4px);
+  color:#fff;
+}
+
+/* Scroll indicator */
+.scroll-ind{
+  position:absolute;bottom:40px;left:50%;
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  opacity:0;animation:heroFadeUp 0.8s ease 3.8s forwards;
+  z-index:2;
+}
+.scroll-ind-text{font-size:8px;letter-spacing:6px;text-transform:uppercase;color:var(--text4);}
+.scroll-track{
+  width:1px;height:64px;
+  background:var(--surface2);
+  position:relative;overflow:hidden;
+}
+.scroll-fill{
+  position:absolute;top:0;left:0;right:0;
+  height:30px;
+  background:linear-gradient(to bottom,var(--rose),transparent);
+  animation:scrollAnim 2.4s ease-in-out infinite;
+}
+@keyframes scrollAnim{0%{top:-30px;}100%{top:64px;}}
+
+@keyframes heroFadeUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ═══ MARQUEE ═══ */
+.marquee-wrap{
+  position:relative;z-index:2;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:20px 0;
+  background:rgba(255,110,180,0.025);
+  overflow:hidden;
+}
+.marquee-track{
+  display:flex;gap:0;
+  width:max-content;
+  animation:mq 30s linear infinite;
+}
+.marquee-item{
+  display:inline-flex;align-items:center;
+  padding:0 36px;
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:16px;
+  color:var(--text4);
+  white-space:nowrap;
+  border-right:1px solid var(--border);
+  transition:color 0.3s;
+  gap:12px;
+}
+.marquee-item .spark{color:var(--rose);font-style:normal;font-size:8px;}
+.marquee-track:hover{animation-play-state:paused;}
+@keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ═══ SECTIONS GENERAL ═══ */
+.sec{
+  position:relative;z-index:2;
+  padding:140px 80px;
+}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:14px;
+  font-family:'Montserrat',sans-serif;
+  font-size:9px;font-weight:500;letter-spacing:5px;
+  text-transform:uppercase;color:var(--rose);
+  margin-bottom:20px;
+}
+.sec-tag::before{
+  content:'';width:28px;height:1px;
+  background:var(--rose);
+}
+.sec-h{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(38px,5.5vw,72px);
+  font-weight:400;line-height:1.1;
+  margin-bottom:20px;
+}
+.sec-h em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--rose4),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.sec-lead{
+  font-family:'Montserrat',sans-serif;
+  font-size:14px;font-weight:300;
+  color:var(--text3);line-height:2.1;max-width:520px;
+}
+
+/* ═══ LETTER SECTION ═══ */
+.letter-sec{
+  padding:140px 80px;
+  background:linear-gradient(180deg,var(--bg),var(--bg2) 50%,var(--bg));
+  position:relative;z-index:2;
+}
+.letter-container{
+  max-width:800px;margin:0 auto;
+  position:relative;
+}
+/* Multi-layer border effect */
+.letter-border-outer{
+  position:absolute;inset:-16px;
+  border:1px solid rgba(255,110,180,0.08);
+  pointer-events:none;
+}
+.letter-border-inner{
+  position:absolute;inset:-8px;
+  border:1px solid rgba(255,110,180,0.05);
+  pointer-events:none;
+}
+.letter-corner-deco{
+  position:absolute;
+  width:60px;height:60px;
+}
+.lcd-tl{top:0;left:0;border-top:1px solid var(--rose2);border-left:1px solid var(--rose2);}
+.lcd-tr{top:0;right:0;border-top:1px solid var(--rose2);border-right:1px solid var(--rose2);}
+.lcd-bl{bottom:0;left:0;border-bottom:1px solid var(--rose2);border-left:1px solid var(--rose2);}
+.lcd-br{bottom:0;right:0;border-bottom:1px solid var(--rose2);border-right:1px solid var(--rose2);}
+
+/* Corner diamonds */
+.lcd-gem{
+  position:absolute;width:8px;height:8px;
+  background:var(--rose2);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+.lcd-gem.tl{top:-4px;left:-4px;}
+.lcd-gem.tr{top:-4px;right:-4px;}
+.lcd-gem.bl{bottom:-4px;left:-4px;}
+.lcd-gem.br{bottom:-4px;right:-4px;}
+
+.letter-card{
+  background:linear-gradient(160deg,var(--surface),var(--bg3));
+  border:1px solid var(--border);
+  padding:96px 96px 88px;
+  position:relative;overflow:hidden;
+}
+.letter-card-shine{
+  position:absolute;top:0;left:0;right:0;
+  height:1px;
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,110,180,0.6) 20%,
+    rgba(176,106,255,0.6) 50%,
+    rgba(255,110,180,0.6) 80%,
+    transparent 100%
+  );
+}
+.letter-card-glow{
+  position:absolute;top:-200px;left:-100px;
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(200,30,120,0.06),transparent 70%);
+  pointer-events:none;
+}
+.letter-card-glow2{
+  position:absolute;bottom:-150px;right:-80px;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(100,20,200,0.05),transparent 70%);
+  pointer-events:none;
+}
+/* Big watermark */
+.letter-wm{
+  position:absolute;bottom:-60px;right:-30px;
+  font-family:'Dancing Script',cursive;
+  font-size:320px;font-weight:700;
+  color:rgba(255,110,180,0.025);
+  pointer-events:none;user-select:none;
+  line-height:1;
+}
+.letter-from-tag{
+  font-family:'Montserrat',sans-serif;
+  font-size:9px;font-weight:500;letter-spacing:6px;
+  text-transform:uppercase;color:var(--rose);
+  margin-bottom:48px;
+  display:flex;align-items:center;gap:16px;
+  position:relative;z-index:1;
+}
+.letter-from-tag::after{
+  content:'';width:56px;height:1px;
+  background:linear-gradient(to right,var(--rose),transparent);
+}
+.letter-greeting{
+  font-family:'Dancing Script',cursive;
+  font-size:88px;font-weight:700;
+  line-height:1;margin-bottom:52px;
+  position:relative;z-index:1;
+}
+.letter-greeting .gname{
+  background:linear-gradient(135deg,#ffd6eb,#ff9fcc,#cf9fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.lp{
+  font-family:'Playfair Display',serif;
+  font-size:19px;font-weight:400;font-style:italic;
+  line-height:2.15;color:var(--text2);
+  margin-bottom:26px;
+  position:relative;z-index:1;
+}
+.lp .hl{color:var(--rose4);font-style:normal;}
+.lp .hl2{
+  background:linear-gradient(135deg,var(--rose4),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-style:normal;font-weight:500;
+}
+.letter-divider{
+  display:flex;align-items:center;gap:24px;
+  margin:52px 0;
+  position:relative;z-index:1;
+}
+.ld-line{flex:1;height:1px;background:var(--border);}
+.ld-center{
+  display:flex;align-items:center;gap:10px;
+  color:var(--rose);font-size:10px;
+}
+.ps-box{
+  position:relative;z-index:1;
+  border:1px solid var(--border);
+  border-left:2px solid var(--rose2);
+  background:rgba(255,110,180,0.03);
+  padding:28px 32px;margin-bottom:56px;
+}
+.ps-label{font-family:'Montserrat',sans-serif;font-size:8px;letter-spacing:5px;text-transform:uppercase;color:var(--rose2);margin-bottom:10px;}
+.ps-body{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:var(--text3);line-height:1.9;}
+.sig-wrap{position:relative;z-index:1;}
+.sig-pre{font-family:'Montserrat',sans-serif;font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--text4);margin-bottom:14px;}
+.sig{
+  font-family:'Dancing Script',cursive;
+  font-size:68px;font-weight:700;line-height:1;
+  background:linear-gradient(135deg,var(--rose),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.sig-hearts{margin-top:12px;font-size:14px;letter-spacing:8px;color:var(--rose3);opacity:0.6;}
+
+/* ═══ REASONS SECTION ═══ */
+.reasons-sec{
+  padding:140px 80px;
+  background:var(--bg2);
+  position:relative;z-index:2;
+}
+.reasons-sec::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 90% 50%,rgba(100,20,200,0.1),transparent 60%);
+}
+.reasons-layout{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:0;
+  border:1px solid var(--border);
+  max-width:1200px;margin:80px auto 0;
+}
+.r-item{
+  padding:60px 52px;
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+  transition:background 0.5s;
+}
+.r-item:nth-child(3n){border-right:none;}
+.r-item:nth-child(4),
+.r-item:nth-child(5),
+.r-item:nth-child(6){border-bottom:none;}
+.r-item::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,110,180,0.04),transparent);
+  opacity:0;transition:opacity 0.5s;
+}
+.r-item:hover{background:rgba(255,110,180,0.03);}
+.r-item:hover::before{opacity:1;}
+/* Hover line */
+.r-item::after{
+  content:'';position:absolute;
+  bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--rose2),var(--violet2));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.6s cubic-bezier(.77,0,.175,1);
+}
+.r-item:hover::after{transform:scaleX(1);}
+
+.r-num{
+  font-family:'Playfair Display',serif;
+  font-size:11px;letter-spacing:4px;
+  color:var(--text4);margin-bottom:32px;
+}
+.r-icon{
+  font-size:32px;margin-bottom:24px;display:block;
+  transition:transform 0.5s cubic-bezier(.34,1.56,.64,1);
+}
+.r-item:hover .r-icon{transform:scale(1.2) rotate(-6deg);}
+.r-title{
+  font-family:'DM Serif Display',serif;
+  font-size:22px;font-weight:400;
+  color:var(--text);margin-bottom:14px;line-height:1.25;
+}
+.r-body{
+  font-family:'Montserrat',sans-serif;
+  font-size:13px;font-weight:300;
+  color:var(--text3);line-height:2;
+}
+/* Big ghost number */
+.r-ghost{
+  position:absolute;top:16px;right:20px;
+  font-family:'DM Serif Display',serif;
+  font-size:88px;font-weight:400;
+  color:rgba(255,110,180,0.04);
+  line-height:1;pointer-events:none;
+  transition:color 0.5s;
+}
+.r-item:hover .r-ghost{color:rgba(255,110,180,0.07);}
+
+/* ═══ BENTO ═══ */
+.bento-sec{
+  padding:140px 80px;
+  position:relative;z-index:2;
+}
+.bento-grid{
+  display:grid;
+  grid-template-columns:1.6fr 1fr 1fr;
+  grid-template-rows:240px 240px;
+  gap:10px;
+  max-width:1200px;margin:80px auto 0;
+}
+.bc{
+  position:relative;border-radius:3px;
+  overflow:hidden;cursor:none;
+  display:flex;flex-direction:column;
+  justify-content:flex-end;padding:32px 36px;
+  transition:transform 0.5s cubic-bezier(.34,1.08,.64,1);
+}
+.bc:hover{transform:scale(1.025) translateZ(0);}
+.bc.wide{grid-column:span 2;}
+.bc.tall{grid-row:span 2;justify-content:space-between;padding:32px 36px;}
+
+.bc::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,0.55) 0%,transparent 55%);
+  z-index:1;
+}
+.bc-bg{
+  position:absolute;inset:0;
+  transition:transform 0.6s ease;
+}
+.bc:hover .bc-bg{transform:scale(1.04);}
+
+.bc1-bg{background:linear-gradient(135deg,#1a0030 0%,#3d0060 100%);}
+.bc2-bg{background:linear-gradient(135deg,#200015 0%,#52002a 100%);}
+.bc3-bg{background:linear-gradient(135deg,#0e0022 0%,#2d0056 100%);}
+.bc4-bg{background:linear-gradient(135deg,#1e1400 0%,#4a3200 100%);}
+.bc5-bg{background:linear-gradient(135deg,#001e0e 0%,#003d20 100%);}
+
+.bc-glow{
+  position:absolute;width:300px;height:300px;
+  border-radius:50%;filter:blur(90px);
+  opacity:0.2;pointer-events:none;
+  top:-80px;right:-60px;
+  transition:opacity 0.5s;
+}
+.bc:hover .bc-glow{opacity:0.35;}
+
+.bc-content{position:relative;z-index:2;}
+.bc-tag{
+  font-family:'Montserrat',sans-serif;
+  font-size:8px;letter-spacing:5px;text-transform:uppercase;
+  color:rgba(255,255,255,0.35);margin-bottom:8px;
+}
+.bc-label{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(18px,1.8vw,26px);
+  font-style:italic;color:rgba(255,255,255,0.9);
+  line-height:1.3;
+}
+.bc-big-label{font-size:clamp(22px,2.4vw,34px);}
+.bc-icon{
+  font-size:26px;opacity:0.3;
+  transition:opacity 0.4s,transform 0.4s;
+  position:relative;z-index:2;
+}
+.bc:hover .bc-icon{opacity:0.6;transform:scale(1.2) rotate(-8deg);}
+
+/* ═══ QUOTE SECTION ═══ */
+.quote-sec{
+  padding:160px 80px;
+  background:var(--bg2);
+  position:relative;z-index:2;
+  overflow:hidden;
+  text-align:center;
+}
+.quote-sec-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at center,rgba(180,30,110,0.07),transparent 70%);
+}
+.quote-watermark{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-family:'Dancing Script',cursive;
+  font-size:380px;font-weight:700;
+  color:rgba(255,110,180,0.018);
+  pointer-events:none;user-select:none;
+  white-space:nowrap;letter-spacing:-20px;
+}
+.quote-mark{
+  font-family:'Playfair Display',serif;
+  font-size:130px;line-height:0.7;
+  background:linear-gradient(135deg,var(--rose2),var(--violet2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;margin-bottom:36px;
+  position:relative;z-index:1;
+}
+.quote-text{
+  font-family:'DM Serif Display',serif;
+  font-style:italic;
+  font-size:clamp(26px,4vw,54px);
+  font-weight:400;line-height:1.45;
+  max-width:900px;margin:0 auto 48px;
+  color:var(--text);
+  position:relative;z-index:1;
+}
+.quote-text span{
+  background:linear-gradient(135deg,var(--rose4),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.quote-attr{
+  position:relative;z-index:1;
+  display:inline-flex;align-items:center;gap:20px;
+  font-family:'Montserrat',sans-serif;
+  font-size:9px;font-weight:400;letter-spacing:5px;text-transform:uppercase;
+  color:var(--text4);
+}
+.quote-attr::before,.quote-attr::after{content:'';width:40px;height:1px;background:var(--text4);}
+
+/* ═══ TIMELINE SECTION ═══ */
+.timeline-sec{
+  padding:140px 80px;
+  position:relative;z-index:2;
+}
+.timeline-inner{
+  max-width:760px;margin:80px auto 0;
+  position:relative;
+  padding-left:52px;
+}
+.tl-spine{
+  position:absolute;left:0;top:20px;bottom:20px;width:1px;
+  background:linear-gradient(to bottom,transparent,var(--rose2),var(--violet2),var(--rose2),transparent);
+}
+.tl-item{
+  position:relative;margin-bottom:72px;
+}
+.tl-item:last-child{margin-bottom:0;}
+.tl-dot{
+  position:absolute;left:-59px;top:6px;
+  width:16px;height:16px;
+  background:var(--bg);
+  border:2px solid var(--rose2);
+  border-radius:50%;
+  box-shadow:0 0 20px rgba(232,64,154,0.4);
+  transition:all 0.4s;
+}
+.tl-dot::after{
+  content:'';
+  position:absolute;inset:3px;
+  border-radius:50%;
+  background:var(--rose2);
+  opacity:0;
+  transition:opacity 0.4s;
+}
+.tl-item:hover .tl-dot{
+  border-color:var(--rose4);
+  box-shadow:0 0 32px rgba(255,110,180,0.6);
+}
+.tl-item:hover .tl-dot::after{opacity:1;}
+.tl-date{
+  font-family:'Montserrat',sans-serif;
+  font-size:9px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--rose);margin-bottom:12px;
+}
+.tl-title{
+  font-family:'DM Serif Display',serif;
+  font-size:28px;font-weight:400;
+  color:var(--text);margin-bottom:12px;line-height:1.2;
+}
+.tl-body{
+  font-family:'Montserrat',sans-serif;
+  font-size:13px;font-weight:300;
+  color:var(--text3);line-height:2.1;
+}
+
+/* ═══ STATS / NUMBERS ═══ */
+.stats-sec{
+  padding:100px 80px;
+  background:var(--bg2);
+  position:relative;z-index:2;
+}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;border:1px solid var(--border);
+  max-width:1000px;margin:0 auto;
+}
+.stat-item{
+  padding:52px 44px;
+  background:var(--bg2);
+  text-align:center;
+  border-right:1px solid var(--border);
+  transition:background 0.4s;
+}
+.stat-item:last-child{border-right:none;}
+.stat-item:hover{background:rgba(255,110,180,0.03);}
+.stat-num{
+  font-family:'DM Serif Display',serif;
+  font-size:56px;font-weight:400;
+  background:linear-gradient(135deg,var(--rose4),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;margin-bottom:12px;
+  display:block;
+}
+.stat-label{
+  font-family:'Montserrat',sans-serif;
+  font-size:9px;font-weight:400;letter-spacing:3px;
+  text-transform:uppercase;color:var(--text4);
+}
+
+/* ═══ MESSAGE SECTION ═══ */
+.msg-sec{
+  padding:140px 80px;
+  position:relative;z-index:2;
+}
+.msg-inner{max-width:680px;margin:0 auto;}
+.msg-card{
+  background:linear-gradient(160deg,var(--surface),var(--bg3));
+  border:1px solid var(--border);
+  padding:80px 80px 72px;
+  position:relative;overflow:hidden;
+  margin-top:72px;
+}
+.msg-top-line{
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--rose2),var(--violet2),transparent);
+}
+.msg-glow{
+  position:absolute;top:-150px;right:-100px;
+  width:350px;height:350px;
+  background:radial-gradient(circle,rgba(140,60,210,0.06),transparent 70%);
+  pointer-events:none;
+}
+.field-block{margin-bottom:22px;position:relative;}
+.field-lbl{
+  font-family:'Montserrat',sans-serif;
+  font-size:8px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:10px;display:block;
+}
+.f-input{
+  width:100%;
+  background:rgba(255,110,180,0.03);
+  border:1px solid var(--border);
+  border-radius:2px;
+  color:var(--text);
+  font-family:'Tenor Sans',sans-serif;font-size:15px;
+  padding:16px 22px;outline:none;
+  transition:border-color 0.35s,background 0.35s,box-shadow 0.35s;
+  position:relative;z-index:1;
+}
+.f-input:focus{
+  border-color:rgba(255,110,180,0.5);
+  background:rgba(255,110,180,0.06);
+  box-shadow:0 0 0 4px rgba(255,110,180,0.06);
+}
+.f-input::placeholder{color:var(--text4);}
+textarea.f-input{resize:none;height:140px;}
+.msg-submit{
+  width:100%;margin-top:14px;
+  padding:22px;
+  background:transparent;
+  border:1px solid rgba(255,110,180,0.25);
+  color:var(--text);
+  font-family:'Montserrat',sans-serif;font-size:9px;font-weight:500;letter-spacing:4px;
+  text-transform:uppercase;cursor:none;
+  position:relative;overflow:hidden;
+  transition:border-color 0.4s,color 0.4s;
+  isolation:isolate;
+}
+.msg-submit::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--rose2),var(--violet2));
+  opacity:0;transition:opacity 0.4s;z-index:-1;
+}
+.msg-submit:hover{border-color:transparent;color:#fff;}
+.msg-submit:hover::before{opacity:1;}
+.msg-submit.sent{border-color:transparent;color:#fff;}
+.msg-submit.sent::before{opacity:1;background:linear-gradient(135deg,#059669,#047857);}
+
+/* ═══ FOOTER ═══ */
+footer{
+  position:relative;z-index:2;
+  padding:110px 80px 72px;
+  border-top:1px solid var(--border);
+  background:var(--bg1);
+  text-align:center;
+  overflow:hidden;
+}
+.footer-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 50% 60% at center bottom,rgba(180,30,110,0.07),transparent 60%);
+}
+.footer-orn{
+  display:flex;align-items:center;gap:24px;
+  max-width:360px;margin:0 auto 48px;
+  position:relative;z-index:1;
+}
+.footer-orn-line{flex:1;height:1px;background:var(--border);}
+.footer-orn-gem{
+  width:8px;height:8px;
+  background:linear-gradient(135deg,var(--rose2),var(--violet2));
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  box-shadow:0 0 16px rgba(232,64,154,0.4);
+}
+.footer-name{
+  font-family:'Dancing Script',cursive;
+  font-size:130px;font-weight:700;
+  line-height:0.9;
+  background:linear-gradient(160deg,#ffd6eb,#ff9fcc,#b06aff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:28px;
+  position:relative;z-index:1;
+}
+.footer-tagline{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:18px;
+  color:var(--text3);margin-bottom:52px;
+  position:relative;z-index:1;
+}
+.footer-copy{
+  font-family:'Montserrat',sans-serif;
+  font-size:9px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--text4);opacity:0.5;
+  position:relative;z-index:1;
+}
+
+/* ═══ REVEAL ANIMATIONS ═══ */
+.rv{
+  opacity:0;transform:translateY(44px);
+  transition:opacity 1s ease,transform 1s ease;
+}
+.rv.show{opacity:1;transform:translateY(0);}
+.rv.d1{transition-delay:0.1s;}
+.rv.d2{transition-delay:0.2s;}
+.rv.d3{transition-delay:0.3s;}
+.rv.d4{transition-delay:0.4s;}
+.rv.d5{transition-delay:0.5s;}
+.rv.d6{transition-delay:0.6s;}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:1100px){
+  .reasons-layout{grid-template-columns:1fr 1fr;}
+  .r-item:nth-child(3n){border-right:1px solid var(--border);}
+  .r-item:nth-child(2n){border-right:none;}
+  .r-item:nth-child(5),
+  .r-item:nth-child(6){border-bottom:none;}
+  .bento-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .bc.wide,.bc.tall{grid-column:auto;grid-row:auto;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .stat-item:nth-child(2){border-right:none;}
+  .stat-item:nth-child(3){border-right:1px solid var(--border);}
+  .stat-item:nth-child(4){border-right:none;}
+}
+@media(max-width:768px){
+  .sec,.letter-sec,.reasons-sec,.bento-sec,.quote-sec,.timeline-sec,.stats-sec,.msg-sec{padding:100px 24px;}
+  footer{padding:80px 24px 56px;}
+  nav{padding:0 24px;}
+  .nav-center{gap:24px;}
+  .nav-right{display:none;}
+  .letter-card,.msg-card{padding:48px 36px;}
+  .letter-greeting{font-size:64px;}
+  .reasons-layout{grid-template-columns:1fr;}
+  .r-item{border-right:none !important;}
+  .r-item:last-child{border-bottom:none;}
+  .bento-grid{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .footer-name{font-size:90px;}
+  .timeline-inner{padding-left:36px;}
+  .tl-dot{left:-44px;}
+}
+@media(max-width:480px){
+  .nav-center{display:none;}
+  .hero-name{font-size:clamp(64px,22vw,100px);}
+  .stats-grid{grid-template-columns:1fr;}
+  .stat-item{border-right:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-name">Shirin</div>
+  <div class="loader-bar"><div class="loader-fill" id="lf"></div></div>
+  <div class="loader-pct" id="lpct">0%</div>
+</div>
+
+<!-- Cursor -->
+<div id="cur"></div>
+<div id="cur-outer"></div>
+
+<!-- Particles canvas -->
+<canvas id="c"></canvas>
+
+<!-- ═══════ NAV ═══════ -->
+<nav id="nav">
+  <a href="shirin.html" class="nav-logo">Shirin</a>
+  <div class="nav-center">
+    <a href="#letter" onclick="goTo(event,'letter')">Maktub</a>
+    <a href="#reasons" onclick="goTo(event,'reasons')">Sabablar</a>
+    <a href="#feelings" onclick="goTo(event,'feelings')">His</a>
+    <a href="#message" onclick="goTo(event,'message')">Xabar</a>
+  </div>
+  <div class="nav-right">Faqat sen uchun ✦</div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero" id="home">
+  <div class="hero-bg-layer"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-vignette"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="hero-inner">
+    <div class="hero-chip">
+      <span class="hero-chip-dot"></span>
+      Faqat sen uchun yaratilgan
+    </div>
+
+    <div class="hero-name-row">
+      <div class="name-line left"></div>
+      <h1 class="hero-name">Shirin</h1>
+      <div class="name-line right"></div>
+    </div>
+
+    <p class="hero-sub">
+      Sen mening hayotimning <mark>eng go'zal so'zi</mark>
+    </p>
+
+    <p class="hero-desc">
+      Bu sahifa faqat bitta odam uchun yaratilgan — sen uchun, aziz Shirin. Har bir so'z, har bir rang, har bir animatsiya — barchasi sening uchun.
+    </p>
+
+    <div class="hero-btns">
+      <a href="maktub.html" target="_blank" class="btn-p">
+        <span class="btn-p-shine"></span>
+        Maktubni o'qi ♥
+      </a>
+      <a href="#reasons" onclick="goTo(event,'reasons')" class="btn-g">Nima uchun sen?</a>
+    </div>
+  </div>
+
+  <div class="scroll-ind">
+    <span class="scroll-ind-text">Pastga surl</span>
+    <div class="scroll-track"><div class="scroll-fill"></div></div>
+  </div>
+</section>
+
+<!-- ═══════ MARQUEE ═══════ -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Go'zalsan <span class="spark">✦</span></span>
+    <span class="marquee-item">Mehribonsan <span class="spark">✦</span></span>
+    <span class="marquee-item">Shirinsan <span class="spark">✦</span></span>
+    <span class="marquee-item">Qalbim <span class="spark">✦</span></span>
+    <span class="marquee-item">Yagona <span class="spark">✦</span></span>
+    <span class="marquee-item">Bebaho <span class="spark">✦</span></span>
+    <span class="marquee-item">Sevaman <span class="spark">✦</span></span>
+    <span class="marquee-item">Abadiy <span class="spark">✦</span></span>
+    <span class="marquee-item">Noyob <span class="spark">✦</span></span>
+    <span class="marquee-item">Maftunkor <span class="spark">✦</span></span>
+    <span class="marquee-item">Go'zalsan <span class="spark">✦</span></span>
+    <span class="marquee-item">Mehribonsan <span class="spark">✦</span></span>
+    <span class="marquee-item">Shirinsan <span class="spark">✦</span></span>
+    <span class="marquee-item">Qalbim <span class="spark">✦</span></span>
+    <span class="marquee-item">Yagona <span class="spark">✦</span></span>
+    <span class="marquee-item">Bebaho <span class="spark">✦</span></span>
+    <span class="marquee-item">Sevaman <span class="spark">✦</span></span>
+    <span class="marquee-item">Abadiy <span class="spark">✦</span></span>
+    <span class="marquee-item">Noyob <span class="spark">✦</span></span>
+    <span class="marquee-item">Maftunkor <span class="spark">✦</span></span>
+  </div>
+</div>
+
+<!-- ═══════ LETTER ═══════ -->
+<section class="letter-sec" id="letter">
+  <div class="sec" style="padding-top:0;padding-bottom:0;max-width:860px;margin:0 auto 64px;">
+    <p class="sec-tag rv">Maktub</p>
+    <h2 class="sec-h rv">Qalbimdan <em>senga</em></h2>
+    <p class="sec-lead rv">Har bir so'z chin yurakdan — seni qanchalik yaxshi ko'rishimning isboti.</p>
+  </div>
+  <div class="letter-container rv">
+    <div class="letter-border-outer"></div>
+    <div class="letter-border-inner"></div>
+    <div class="letter-corner-deco lcd-tl"></div>
+    <div class="letter-corner-deco lcd-tr"></div>
+    <div class="letter-corner-deco lcd-bl"></div>
+    <div class="letter-corner-deco lcd-br"></div>
+    <div class="lcd-gem tl"></div>
+    <div class="lcd-gem tr"></div>
+    <div class="lcd-gem bl"></div>
+    <div class="lcd-gem br"></div>
+    <div class="letter-card">
+      <div class="letter-card-shine"></div>
+      <div class="letter-card-glow"></div>
+      <div class="letter-card-glow2"></div>
+      <div class="letter-wm">S</div>
+      <p class="letter-from-tag">Qalbimdan — senga</p>
+      <div class="letter-greeting">Aziz <span class="gname">Shirin</span>,</div>
+      <div class="letter-body">
+        <p class="lp">Seni taniganimdan beri dunyo boshqacha ko'rinadi. Oddiy kunlar ham <span class="hl">go'zal</span> tuyula boshladi, chunki sen bor. Tunlarning ham o'z nuri bor — sen kabi.</p>
+        <p class="lp">Sening ismingni aytganimda qalbim isiydi. <span class="hl2">Shirin</span> — bu faqat ism emas, bu sensan. Har bir kulgingda, har bir so'zingda bu isming mohiyati namoyon bo'ladi.</p>
+        <p class="lp">Ba'zan hayotda biror narsa shunchalik <span class="hl">to'g'ri</span> ko'rinadiki, uning uchun hech qanday tasdiq kerak bo'lmaydi. Sen menga shunday tuyulasan — to'g'ri, zarur, bebaho.</p>
+      </div>
+      <div class="letter-divider">
+        <div class="ld-line"></div>
+        <div class="ld-center"><span>✦</span><span>✦</span><span>✦</span></div>
+        <div class="ld-line"></div>
+      </div>
+      <div class="letter-body">
+        <p class="lp">Men seni <span class="hl2">so'zsiz</span>, <span class="hl2">shartlarsiz</span>, <span class="hl2">cheksiz</span> yaxshi ko'raman. Bu gaplar ko'pincha aytiladi, lekin mening uchun bu — haqiqat, nafas kabi zaruriy haqiqat.</p>
+        <p class="lp">Bu sahifani sen uchun yaratdim — chunki so'zlar yetmay qoldi. Ba'zan his-tuyg'ular tildan kuchliroq bo'ladi.</p>
+      </div>
+      <div class="ps-box">
+        <p class="ps-label">P.S.</p>
+        <p class="ps-body">Buni o'qigan paytingda bilgin — sen haqingda o'ylashning o'zi katta baxt. Bu maktub tugasa ham, his-tuyg'ularim tugamaydi.</p>
+      </div>
+      <div class="sig-wrap">
+        <p class="sig-pre">Hamisha seniki</p>
+        <div class="sig">Hamisha ♥</div>
+        <div class="sig-hearts">♥ &nbsp;♥ &nbsp;♥</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ REASONS ═══════ -->
+<section class="reasons-sec" id="reasons">
+  <div style="max-width:1200px;margin:0 auto;">
+    <p class="sec-tag rv">Sabablar</p>
+    <h2 class="sec-h rv">Seni nima uchun <em>sevaman</em></h2>
+    <p class="sec-lead rv">Aslida sabablari cheksiz — lekin qalbimning eng chuquridan chiqadiganlari shu.</p>
+  </div>
+  <div class="reasons-layout">
+    <div class="r-item rv">
+      <div class="r-ghost">01</div>
+      <p class="r-num">— 01</p>
+      <span class="r-icon">🌸</span>
+      <p class="r-title">Tabassuming</p>
+      <p class="r-body">Sening tabassuming — mening eng sevimli manzaram. U quyosh chiqishi kabi butun dunyoni yoritib yuboradi.</p>
+    </div>
+    <div class="r-item rv d1">
+      <div class="r-ghost">02</div>
+      <p class="r-num">— 02</p>
+      <span class="r-icon">💜</span>
+      <p class="r-title">Qalbing pokligi</p>
+      <p class="r-body">Sening qalbing sof, mehr-muruvvating cheksiz. Bu nadir xususiyat — hamma insonda bo'lavermaydi.</p>
+    </div>
+    <div class="r-item rv d2">
+      <div class="r-ghost">03</div>
+      <p class="r-num">— 03</p>
+      <span class="r-icon">✨</span>
+      <p class="r-title">Sen — o'zingsan</p>
+      <p class="r-body">Hech kimga o'xshamaysan. Bu eng kuchli xususiyating — o'z yo'lingda yurishing, o'z dunyong bor.</p>
+    </div>
+    <div class="r-item rv d3">
+      <div class="r-ghost">04</div>
+      <p class="r-num">— 04</p>
+      <span class="r-icon">🌹</span>
+      <p class="r-title">Ko'zlaring</p>
+      <p class="r-body">Ko'zlaringda butun bir hikoya bor. Ularga qaraganim sari yangi-yangi narsalar kashf etaveraman.</p>
+    </div>
+    <div class="r-item rv d4">
+      <div class="r-ghost">05</div>
+      <p class="r-num">— 05</p>
+      <span class="r-icon">🦋</span>
+      <p class="r-title">Ovozingning ohang</p>
+      <p class="r-body">Sening ovozingni eshitganda hammasi yaxshi bo'ladi. Hech qanday musiqa bunga teng kelmaydi.</p>
+    </div>
+    <div class="r-item rv d5">
+      <div class="r-ghost">06</div>
+      <p class="r-num">— 06</p>
+      <span class="r-icon">🌙</span>
+      <p class="r-title">Mavjudliging</p>
+      <p class="r-body">Sen borligingning o'zi — baxt. Bu sahifani yaratishimning asosiy va yagona sababi ham shu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ BENTO ═══════ -->
+<section class="bento-sec sec" id="feelings">
+  <p class="sec-tag rv">His-tuyg'ular</p>
+  <h2 class="sec-h rv">Seni o'ylagan<em>da...</em></h2>
+  <p class="sec-lead rv">Har bir hisning o'z rangi, o'z ohangi bor.</p>
+  <div class="bento-grid rv">
+    <div class="bc wide">
+      <div class="bc-bg bc1-bg"></div>
+      <div class="bc-glow" style="background:#e8409a;"></div>
+      <div class="bc-content">
+        <p class="bc-tag">His — Quvonch</p>
+        <p class="bc-label bc-big-label">Bahor kabi yangilanaman</p>
+      </div>
+      <span class="bc-icon">🌸</span>
+    </div>
+    <div class="bc tall">
+      <div class="bc-bg bc2-bg"></div>
+      <div class="bc-glow" style="background:#b06aff;top:-40%;right:-20%;"></div>
+      <span class="bc-icon" style="position:relative;z-index:2;align-self:flex-start;">🌙</span>
+      <div class="bc-content">
+        <p class="bc-tag">His — Tinchlik</p>
+        <p class="bc-label">Oy nuri kabi yumshoq va sokin</p>
+      </div>
+    </div>
+    <div class="bc">
+      <div class="bc-bg bc3-bg"></div>
+      <div class="bc-glow" style="background:#6d28d9;"></div>
+      <div class="bc-content">
+        <p class="bc-tag">His — Sevgi</p>
+        <p class="bc-label">Alanga kabi issiq</p>
+      </div>
+      <span class="bc-icon">🔥</span>
+    </div>
+    <div class="bc">
+      <div class="bc-bg bc4-bg"></div>
+      <div class="bc-glow" style="background:#d97706;"></div>
+      <div class="bc-content">
+        <p class="bc-tag">His — Hayrat</p>
+        <p class="bc-label">Yulduzlar kabi porloq</p>
+      </div>
+      <span class="bc-icon">✨</span>
+    </div>
+    <div class="bc">
+      <div class="bc-bg bc5-bg"></div>
+      <div class="bc-glow" style="background:#059669;"></div>
+      <div class="bc-content">
+        <p class="bc-tag">His — Baxt</p>
+        <p class="bc-label">Kapalak kabi erkin</p>
+      </div>
+      <span class="bc-icon">🦋</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ QUOTE ═══════ -->
+<section class="quote-sec">
+  <div class="quote-sec-bg"></div>
+  <div class="quote-watermark" aria-hidden="true">Shirin</div>
+  <div class="rv">
+    <span class="quote-mark">"</span>
+    <p class="quote-text">
+      Sen mening hayotimdagi eng <span>go'zal tasodif</span> — tasodif bo'lmagan tasodif.
+    </p>
+    <p class="quote-attr">Qalbimdan</p>
+  </div>
+</section>
+
+<!-- ═══════ TIMELINE ═══════ -->
+<section class="timeline-sec sec" id="timeline">
+  <p class="sec-tag rv">Lahzalar</p>
+  <h2 class="sec-h rv">Seni <em>his etgan</em> paytlar</h2>
+  <p class="sec-lead rv">Har bir lahza abadiy yodimda qoladi.</p>
+  <div class="timeline-inner">
+    <div class="tl-spine"></div>
+    <div class="tl-item rv">
+      <div class="tl-dot"></div>
+      <p class="tl-date">Birinchi ko'rishuvda</p>
+      <p class="tl-title">Dunyo to'xtab qoldi</p>
+      <p class="tl-body">Seni birinchi ko'rganimda vaqt sekinlashdi. Atrofidagi hamma narsa xiralashdi, faqat sen ko'rindi.</p>
+    </div>
+    <div class="tl-item rv d1">
+      <div class="tl-dot"></div>
+      <p class="tl-date">Birinchi suhbatda</p>
+      <p class="tl-title">Ovozingni eshitganda</p>
+      <p class="tl-body">Birinchi marta gaplashganimizda, ovozingning ohangidan qalbim nimanidir sezdi — bu shunchaki tanishlik emas edi.</p>
+    </div>
+    <div class="tl-item rv d2">
+      <div class="tl-dot"></div>
+      <p class="tl-date">Kulganing payt</p>
+      <p class="tl-title">Tabassumingni ko'rganda</p>
+      <p class="tl-body">Kulganing payt ko'zlaringda nur paydo bo'ladi. O'sha lahzani yana va yana ko'rishni istayman.</p>
+    </div>
+    <div class="tl-item rv d3">
+      <div class="tl-dot"></div>
+      <p class="tl-date">Hozir ham, abadiy</p>
+      <p class="tl-title">Hamisha seniki</p>
+      <p class="tl-body">Bu sahifani yozganim paytda ham, o'qiyotganing paytda ham — bir xil his: seni sevaman, cheksiz.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ STATS ═══════ -->
+<section class="stats-sec">
+  <div class="stats-grid rv">
+    <div class="stat-item">
+      <span class="stat-num" data-target="365">0</span>
+      <span class="stat-label">Kun davomida</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="∞">∞</span>
+      <span class="stat-label">Sevgi miqdori</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="1">1</span>
+      <span class="stat-label">Yagona sen</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="100">0</span>
+      <span class="stat-label">Foiz qalbim</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ MESSAGE ═══════ -->
+<section class="msg-sec" id="message">
+  <div class="msg-inner">
+    <p class="sec-tag rv">Xabar</p>
+    <h2 class="sec-h rv">Shirinim uchun <em>yoz</em></h2>
+    <p class="sec-lead rv">Qalbingdagi gapni menga yozib yubor — har bir so'zing qimmat.</p>
+    <div class="msg-card rv">
+      <div class="msg-top-line"></div>
+      <div class="msg-glow"></div>
+      <div class="field-block">
+        <label class="field-lbl">Ismingiz</label>
+        <input type="text" class="f-input" placeholder="Shirin...">
+      </div>
+      <div class="field-block">
+        <label class="field-lbl">Mavzu</label>
+        <input type="text" class="f-input" placeholder="Bugun nimani his etdingiz...">
+      </div>
+      <div class="field-block">
+        <label class="field-lbl">Xabaringiz</label>
+        <textarea class="f-input" placeholder="Qalbingdagi eng chuqur gapni yozing..."></textarea>
+      </div>
+      <button class="msg-submit" id="msgBtn" onclick="sendMsg(this)">
+        ✦ &nbsp;&nbsp; Yurak bilan yuber
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+  <div class="footer-bg"></div>
+  <div class="footer-orn">
+    <div class="footer-orn-line"></div>
+    <div class="footer-orn-gem"></div>
+    <div class="footer-orn-line"></div>
+  </div>
+  <div class="footer-name">Shirin</div>
+  <p class="footer-tagline">Seni doim sevaman — so'zsiz, cheksiz, abadiy</p>
+  <p class="footer-copy">Yaratilgan ♥ sevgi bilan</p>
+</footer>
+
+<!-- ═══════════════════════════════════ SCRIPTS ═══════════════════════════════════ -->
+<script>
+/* ══════════════════ LOADER ══════════════════ */
+(function(){
+  let p=0;
+  const lf=document.getElementById('lf');
+  const lp=document.getElementById('lpct');
+  const iv=setInterval(()=>{
+    p+=Math.random()*12+4;
+    if(p>=100){p=100;clearInterval(iv);setTimeout(()=>{document.getElementById('loader').classList.add('hide');},400);}
+    lf.style.width=p+'%';
+    lp.textContent=Math.min(100,Math.round(p))+'%';
+  },60);
+})();
+
+/* ══════════════════ CURSOR ══════════════════ */
+const cur=document.getElementById('cur');
+const curO=document.getElementById('cur-outer');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+document.querySelectorAll('a,button,.bc,.r-item,.tl-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>curO.classList.add('big'));
+  el.addEventListener('mouseleave',()=>curO.classList.remove('big'));
+});
+document.addEventListener('mousedown',()=>curO.classList.add('click'));
+document.addEventListener('mouseup',()=>curO.classList.remove('click'));
+(function ar(){rx+=(mx-rx)*0.09;ry+=(my-ry)*0.09;curO.style.left=rx+'px';curO.style.top=ry+'px';requestAnimationFrame(ar);})();
+
+/* ══════════════════ PARTICLES ══════════════════ */
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+resize();addEventListener('resize',resize);
+const COLS=[[255,110,180],[176,106,255],[255,64,154],[255,160,204],[140,60,210]];
+const ps=[];
+class P{
+  constructor(x,y,burst){
+    this.x=x??Math.random()*cv.width;
+    this.y=y??cv.height+20;
+    this.burst=burst||false;
+    const sp=burst?Math.random()*6+3:Math.random()*1.4+0.4;
+    const ang=burst?Math.random()*Math.PI*2:Math.PI/2*-1+(Math.random()-.5)*.9;
+    this.vx=Math.cos(ang)*sp;
+    this.vy=Math.sin(ang)*sp;
+    this.sz=Math.random()*(burst?12:8)+3;
+    this.a=Math.random()*.5+.1;
+    this.da=burst?.013:.005;
+    this.c=COLS[Math.floor(Math.random()*COLS.length)];
+    this.rot=Math.random()*Math.PI*2;
+    this.rv=(Math.random()-.5)*.05;
+    this.isHeart=Math.random()>.35;
+  }
+  draw(){
+    if(this.a<=0)return;
+    ctx.save();ctx.globalAlpha=this.a;
+    const[r,g,b]=this.c;ctx.fillStyle=`rgb(${r},${g},${b})`;
+    if(this.isHeart){
+      ctx.translate(this.x,this.y);ctx.rotate(this.rot);
+      const s=this.sz;
+      ctx.beginPath();ctx.moveTo(0,s*.3);
+      ctx.bezierCurveTo(0,0,-s,0,-s,s*.4);
+      ctx.bezierCurveTo(-s,s*.8,0,s*1.1,0,s*1.3);
+      ctx.bezierCurveTo(0,s*1.1,s,s*.8,s,s*.4);
+      ctx.bezierCurveTo(s,0,0,0,0,s*.3);
+      ctx.fill();
+    }else{
+      ctx.beginPath();ctx.arc(this.x,this.y,this.sz*.45,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+  tick(){
+    this.x+=this.vx;this.y+=this.vy;
+    this.vy+=this.burst?.07:-.008;
+    this.a-=this.da;this.rot+=this.rv;
+  }
+  dead(){return this.a<=0;}
+}
+document.addEventListener('click',e=>{
+  for(let i=0;i<16;i++)ps.push(new P(e.clientX,e.clientY,true));
+});
+(function loop(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(Math.random()<.045)ps.push(new P());
+  for(let i=ps.length-1;i>=0;i--){ps[i].tick();ps[i].draw();if(ps[i].dead())ps.splice(i,1);}
+  requestAnimationFrame(loop);
+})();
+
+/* ══════════════════ SMOOTH SCROLL ══════════════════ */
+function goTo(e,id){
+  e.preventDefault();
+  const el=document.getElementById(id);
+  if(!el)return;
+  window.scrollTo({top:el.getBoundingClientRect().top+scrollY-76,behavior:'smooth'});
+}
+
+/* ══════════════════ NAV SCROLL ══════════════════ */
+const nav=document.getElementById('nav');
+const navLinks=document.querySelectorAll('.nav-center a');
+const secs=document.querySelectorAll('section[id]');
+addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',scrollY>50);
+  let cur2='';
+  secs.forEach(s=>{if(scrollY>=s.offsetTop-120)cur2=s.id;});
+  navLinks.forEach(a=>{
+    const isActive=a.getAttribute('href')==='#'+cur2;
+    a.classList.toggle('active',isActive);
+  });
+},{passive:true});
+
+/* ══════════════════ REVEAL ══════════════════ */
+const rvEls=document.querySelectorAll('.rv,.tl-item');
+const io=new IntersectionObserver(en=>{
+  en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}});
+},{threshold:.1});
+rvEls.forEach(el=>io.observe(el));
+
+/* ══════════════════ HERO PARALLAX ══════════════════ */
+addEventListener('mousemove',e=>{
+  const ox=(e.clientX/innerWidth-.5)*25;
+  const oy=(e.clientY/innerHeight-.5)*18;
+  document.querySelector('.hero-bg-layer').style.transform=`translate(${ox*.3}px,${oy*.3}px)`;
+  document.querySelectorAll('.orb').forEach((o,i)=>{
+    const f=(i+1)*.12;
+    o.style.transform=`translate(${ox*f}px,${oy*f}px)`;
+  });
+});
+
+/* ══════════════════ COUNT UP STATS ══════════════════ */
+const statNums=document.querySelectorAll('.stat-num[data-target]');
+const sio=new IntersectionObserver(en=>{
+  en.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      const target=el.dataset.target;
+      if(isNaN(target))return;
+      const end=parseInt(target);
+      let cur3=0;
+      const step=end/60;
+      const iv=setInterval(()=>{
+        cur3+=step;
+        if(cur3>=end){cur3=end;clearInterval(iv);}
+        el.textContent=Math.round(cur3)+(end===100?'%':'');
+      },25);
+      sio.unobserve(el);
+    }
+  });
+},{threshold:.5});
+statNums.forEach(el=>sio.observe(el));
+
+/* ══════════════════ SEND MSG ══════════════════ */
+function sendMsg(btn){
+  btn.textContent='✦   Yuborildi  ♥';
+  btn.classList.add('sent');
+  const rect=btn.getBoundingClientRect();
+  for(let i=0;i<22;i++)ps.push(new P(rect.left+Math.random()*rect.width,rect.top+Math.random()*rect.height,true));
+  setTimeout(()=>{btn.textContent='✦ \u00a0\u00a0 Yurak bilan yuber';btn.classList.remove('sent');},4000);
+}
+</script>
+</body>
+</html>
